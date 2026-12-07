@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Factory Interlock | Operator Console</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell masthead">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">✚</span
+          ><span>Factory Interlock</span>
+        </div>
+        <span id="connection" class="status" role="status">Connecting…</span>
+      </div>
+    </header>
+    <main class="shell">
+      <div class="intro">
+        <div>
+          <p class="eyebrow">FACTORY FLOOR CONTROL</p>
+          <h1>Operator Console</h1>
+        </div>
+        <div class="toolbar">
+          <label
+            >Junction
+            <select id="junction" disabled></select></label
+          ><button id="new-junction" type="button">+ New junction</button>
+        </div>
+      </div>
+      <form id="create" class="panel create" hidden>
+        <label
+          >Junction name<input
+            name="name"
+            placeholder="Junction B"
+            required
+            maxlength="80"
+        /></label>
+        <label
+          >Junction ID<input
+            name="id"
+            placeholder="junction-b"
+            required
+            pattern="[a-z0-9][a-z0-9\-]{0,63}"
+        /></label>
+        <button type="submit" class="primary">Create junction</button>
+      </form>
+      <p id="offline-banner" class="error" role="alert" hidden>
+        The backend is unavailable. Signal readings may be stale and controls
+        are disabled while the console reconnects.
+      </p>
+      <p id="error" class="error" role="alert" hidden></p>
+      <p id="notice" class="notice" role="status" hidden></p>
+      <div class="grid">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">LIVE INTERSECTION</p>
+              <h2 id="name">Loading junction…</h2>
+            </div>
+            <span id="mode" class="status">Waiting</span>
+          </div>
+          <div class="map" aria-label="Intersection showing actual signals">
+            <span class="road road-ns"></span><span class="road road-ew"></span>
+            <span class="map-ns">NORTH / SOUTH</span
+            ><span class="map-ew">EAST / WEST</span>
+            <span id="light-ns" class="light light-ns"></span
+            ><span id="light-ew" class="light light-ew"></span>
+          </div>
+          <div class="state-lines">
+            <table>
+              <thead>
+                <tr>
+                  <th>Approach</th>
+                  <th>Queue</th>
+                  <th>Desired</th>
+                  <th>Actual</th>
+                </tr>
+              </thead>
+              <tbody id="signals"></tbody>
+            </table>
+            <p id="controller" class="muted"></p>
+          </div>
+        </section>
+        <section class="panel controls">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">OPERATOR CONTROLS</p>
+              <h2>Run a simulation</h2>
+            </div>
+          </div>
+          <fieldset id="operations" disabled>
+            <div class="form-grid">
+              <label
+                >Direction<select id="direction">
+                  <option value="NORTH_SOUTH">North / South</option>
+                  <option value="EAST_WEST">East / West</option>
+                </select></label
+              >
+              <label
+                >Vehicle type<select id="vehicle-type">
+                  <option value="TRUCK">Truck</option>
+                  <option value="FORKLIFT">Forklift</option>
+                  <option value="EMPLOYEE_VEHICLE">Employee vehicle</option>
+                  <option value="EMERGENCY">Emergency</option>
+                </select></label
+              >
+            </div>
+            <div class="buttons">
+              <button id="arrive" class="primary">Simulate arrival</button
+              ><button id="emergency" class="danger">Emergency arrival</button>
+            </div>
+            <div class="buttons clear">
+              <label
+                >Queued vehicle<select id="vehicle-to-clear"></select></label
+              ><button id="clear">Clear vehicle</button>
+            </div>
+            <hr />
+            <div class="buttons">
+              <button id="manual">Request manual green</button
+              ><button id="auto">Return to automatic</button>
+            </div>
+            <div class="buttons">
+              <button id="ack">ACK</button><button id="nack">NACK</button
+              ><button id="offline">Offline</button
+              ><button id="delayed">Delayed ACK</button>
+            </div>
+            <label class="delay"
+              >ACK delay (ms)<input
+                id="delay"
+                type="number"
+                min="0"
+                max="60000"
+                value="3500"
+            /></label>
+            <button id="stress" class="stress">
+              Run concurrent stress test
+            </button>
+          </fieldset>
+        </section>
+      </div>
+      <section class="panel audit">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">EVENT HISTORY</p>
+            <h2>Audit log</h2>
+          </div>
+        </div>
+        <div class="filters">
+          <label
+            >Event type<select id="filter-type">
+              <option value="">All events</option>
+            </select></label
+          >
+          <label
+            >Direction<select id="filter-direction">
+              <option value="">All directions</option>
+              <option value="NORTH_SOUTH">North / South</option>
+              <option value="EAST_WEST">East / West</option>
+            </select></label
+          >
+          <label
+            >Mode<select id="filter-mode">
+              <option value="">All modes</option>
+              <option>AUTOMATIC</option>
+              <option>MANUAL</option>
+              <option>EMERGENCY</option>
+              <option>DEGRADED</option>
+            </select></label
+          >
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Event</th>
+                <th>Direction</th>
+                <th>Mode</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="history"></tbody>
+          </table>
+        </div>
+        <button id="older" type="button" hidden>Load older events</button>
+        <button id="history-live" type="button" hidden>
+          Return to live history
+        </button>
+      </section>
+    </main>
+  </body>
+</html>
