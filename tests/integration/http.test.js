@@ -1,4 +1,4 @@
-import assert from "node:assert/strict";
+﻿import assert from "node:assert/strict";
 import { test } from "node:test";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -38,7 +38,7 @@ test(
           reject(new Error("Server exited before listening: " + code)),
         );
         service.stdout.on("data", (chunk) => {
-          const url = chunk.toString().match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
+          const url = chunk.toString().match(/http:\/\/(?:127\.0\.0\.1|0\.0\.0\.0):\d+/)?.[0]?.replace("0.0.0.0", "127.0.0.1");
           if (url) resolve(url);
         });
       });
@@ -185,3 +185,4 @@ test(
     }
   },
 );
+
