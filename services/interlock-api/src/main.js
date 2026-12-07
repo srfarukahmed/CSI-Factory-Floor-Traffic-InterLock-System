@@ -1,4 +1,4 @@
-import { mkdirSync } from "node:fs";
+﻿import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { performance } from "node:perf_hooks";
 import {
@@ -24,9 +24,9 @@ const publicDir = new URL(
 );
 const server = createHttpServer(service, publicDir);
 
-server.listen(Number(process.env.PORT ?? 3000), "127.0.0.1", () => {
+server.listen(Number(process.env.PORT ?? 3000), "0.0.0.0", () => {
   console.log(
-    "Factory Interlock listening at http://127.0.0.1:" + server.address().port,
+    "Factory Interlock listening at http://0.0.0.0:" + server.address().port,
   );
 });
 for (const signal of ["SIGINT", "SIGTERM"]) {
@@ -35,3 +35,4 @@ for (const signal of ["SIGINT", "SIGTERM"]) {
     server.close(() => store.close());
   });
 }
+
